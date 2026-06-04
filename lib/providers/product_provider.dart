@@ -10,24 +10,26 @@ class ProductProvider extends ChangeNotifier {
   String? _errorMessage;
   String _selectedCategory = 'all';
 
+  final List<Map<String, String>> categories = [
+    {'key': 'all', 'label': 'Semua'},
+    {'key': 'beauty', 'label': 'Cosmetic'},
+    {'key': 'furniture', 'label': 'Furniture'},
+    {'key': 'groceries', 'label': 'Food'},
+  ];
+
   List<Product> get products => _products;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   String get selectedCategory => _selectedCategory;
 
-  void setCategory(String category) {
+  Future<void> fetchProducts(String category) async {
     _selectedCategory = category;
-    fetchProducts();
-  }
-
-  Future<void> fetchProducts() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _products =
-          await _apiService.getProducts(_selectedCategory);
+      _products = await _apiService.getProducts(category);
     } catch (e) {
       _errorMessage = 'Gagal memuat produk. Coba lagi.';
     } finally {
